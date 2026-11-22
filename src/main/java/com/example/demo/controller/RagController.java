@@ -35,7 +35,7 @@ public class RagController {
         return Result.success(ragService.search(q, topK));
     }
     @GetMapping("/ask")
-    @Operation(summary = "检索相关片段", description = "拼 prompt 交给大模型，只依据笔记内容作答；笔记里没有就回答‘没有相关内容")
+    @Operation(summary = "基于笔记回答", description = "拼 prompt 交给大模型，只依据笔记内容作答；笔记里没有就回答'没有相关内容'。")
     public Result<String> answer(@Parameter(description = "用户输入") @RequestParam String q,@Parameter(description = "返回结果数量，默认为5") @RequestParam(defaultValue = "5") int topK){
         if (q == null || q.isBlank()) {
             log.warn("q 为空，已拒绝");
