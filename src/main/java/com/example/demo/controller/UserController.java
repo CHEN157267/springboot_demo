@@ -3,6 +3,7 @@ import com.example.demo.common.Result;
 import com.example.demo.entity.User;
 import com.example.demo.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -33,20 +34,20 @@ public class UserController {
     }
     @PostMapping("/add")
     @Operation(summary = "添加用户", description = "添加一个新用户")
-    public Result<User> add(@Valid @RequestBody User user){
+    public Result<User> add(@Parameter(description = "要添加的用户对象") @Valid @RequestBody User user){
         userService.addUser(user);
         return Result.success(user);
     }
     @PutMapping("/update")
     @Operation(summary = "更新用户", description = "更新指定 ID 的用户信息")
-    public Result<User> update(@Valid @RequestBody User user){
+    public Result<User> update(@Parameter(description = "要更新的用户对象") @Valid @RequestBody User user){
         userService.updateUser(user);
         return Result.success(user);
     }
 
     @DeleteMapping("/delete/{id}")
     @Operation(summary = "删除用户", description = "删除指定 ID 的用户")
-    public Result<Long> delete(@PathVariable Long id){
+    public Result<Long> delete(@Parameter(description = "要删除的用户 ID") @PathVariable Long id){
         userService.deleteUser(id);
         return Result.success(id);
     }
