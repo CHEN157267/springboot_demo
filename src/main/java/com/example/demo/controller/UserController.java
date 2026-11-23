@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 import com.example.demo.common.Result;
+import com.example.demo.dto.LoginRequest;
 import com.example.demo.entity.User;
 import com.example.demo.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -51,4 +52,12 @@ public class UserController {
         userService.deleteUser(id);
         return Result.success(id);
     }
+
+    @PostMapping("/login")
+    @Operation(summary = "用户登录", description = "根据用户名和密码登录")
+    public Result<User> login(@Valid @RequestBody LoginRequest req){
+       return Result.success(userService.login(req.getUsername(), req.getPassword()));
+
+    }
+
 }

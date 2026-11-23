@@ -109,4 +109,14 @@ public class UserServiceImpl implements UserService {
             log.warn("Redis旧缓存删除失败，{}", e.getMessage());
         }
     }
+
+    @Override
+    public User login(String username, String password) {
+        User user = userMapper.selectForLogin(username);
+        if (user == null||!(bCryptPasswordEncoder.matches(password, user.getPassword()))){
+            log.warn("登录失败: username={}", username);   // ✔ 只记是谁，不记密码
+            throw new BusinessException("用户名或密码错误", 401);
+        }
+        return user;
+    }
 }

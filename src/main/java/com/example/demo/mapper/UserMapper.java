@@ -3,6 +3,9 @@ package com.example.demo.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.example.demo.entity.User;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+
 
 /**
  * UserMapper：数据访问层（DAO）
@@ -18,4 +21,7 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface UserMapper extends BaseMapper<User> {
+    @Select("SELECT id, username, password, create_time FROM user WHERE username = #{username}")
+    User selectForLogin(@Param("username") String username);
+
 }
