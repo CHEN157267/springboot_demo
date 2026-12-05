@@ -1,0 +1,32 @@
+###==== 测试ai模块功能 ====
+###参数放在 URL 上，会进浏览器历史、代理日志、服务器访问日志。聊天内容往往比 ?q=用户列表 长得多、也私密得多。
+#
+#所以行业里的聊天接口大多是 POST，理由不是“它改了数据”，而是：
+#
+#URL 有长度限制（几百到几千字符），长提问会被截断
+#内容会留在各种日志里
+#以后要传对话历史（messages 数组），GET 根本放不下
+###==== ====
+###单工具	一共几个用户	Tool call count: 1
+GET http://localhost:8080/ai/chat?q="一共几个用户"
+Content-Type: application/json
+
+{
+  "q": "一共几个用户"
+}
+
+###多工具	先调 test 再问用户数	Tool call count: 2
+GET http://localhost:8080/ai/chat?q="先调 test 再问用户数"
+Content-Type: application/json
+
+{
+  "q": "先调 test 再问用户数"
+}
+
+###超限	逐个查 1~7	第 6、7 次被拦
+GET http://localhost:8080/ai/chat?q="逐个查 1~7"
+Content-Type: application/json
+
+{
+  "q": "逐个查 1~7"
+}

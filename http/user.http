@@ -1,0 +1,227 @@
+### ============================================
+### user 接口测试
+### 用法：在 IDEA 里打开本文件，点每个请求左边的绿色三角运行
+### 前置：项目必须正在运行（跑 DemoApplication）
+### 数据：下面用 id=9 / test003 做测试，因为它在库里是唯一的名字
+### 状态码约定（2026-09-22 起）：200 成功 / 404 资源不存在 / 409 冲突 / 500 系统异常
+### ============================================
+
+### 第 0 步：看一眼库里现状
+GET http://localhost:8080/user/list
+
+### ============================================
+### 三条验证
+### ============================================
+
+### 测试 1：只改密码（username 保持原名）→ 期望成功，code 200
+PUT http://localhost:8080/user/update
+Content-Type: application/json
+
+{
+  "id": 9,
+  "username": "test003",
+  "password": "newpass1234"
+}
+
+### 测试 2：改成已被占用的名字 test001（它被 id=8 占着）→ 期望 code 409
+PUT http://localhost:8080/user/update
+Content-Type: application/json
+
+{
+  "id": 9,
+  "username": "test001",
+  "password": "newpass123"
+}
+
+### 测试 3：id 不存在 → 期望 code 404 + userid unexist
+PUT http://localhost:8080/user/update
+Content-Type: application/json
+
+{
+  "id": 9999,
+  "username": "test003",
+  "password": "newpass123"
+}
+
+### ============================================
+### delete 测试（等你把 deleteUser / delete 改成 Result 之后再点）
+### ============================================
+
+### D1：先建一个一次性用户（避免删到你的正式数据）
+### 从响应 JSON 的 data.id 里记下它的 id
+POST http://localhost:8080/user/add
+Content-Type: application/json
+
+{
+  "username": "del-test",
+  "password": "123456"
+}
+
+### D2：删掉它（把 10 换成 D1 响应里拿到的 id）→ 期望 code 200，data 就是那个 id
+DELETE http://localhost:8080/user/delete/10
+
+### D3：再删一次同一个 id → 期望 code 404 + userid unexist
+DELETE http://localhost:8080/user/delete/10
+
+### D4（2026-09-22 已实测 ✓）：值没变，也返回 success
+### 结论：Java 拿到的是"匹配行数" 1（Connector/J 默认 found-rows 语义），不是"变化行数" 0
+### 含义：符合 PUT 幂等语义；update 的返回 0 只剩"id 不存在"一种来源
+PUT http://localhost:8080/user/update
+Content-Type: application/json
+
+{
+  "id": 9,
+  "username": "test003",
+  "password": "newpass123"
+}
+
+### ============================================
+### Task4 校验测试（@Valid + @NotBlank / @Pattern）
+###
+### ★ 注意：校验失败时 HTTP 状态码会变成 400（不是平时那个 200），
+###   响应体也是 Spring 默认格式（丑）—— 这是预期的，Task6 才统一处理。
+###   本轮只看两件事：① 有没有报错 ② 数据有没有进库
+### ============================================
+
+### A1：用户名为空 → 期望被拦（400），库里不该多出记录
+POST http://localhost:8080/user/add
+Content-Type: application/json
+
+{
+  "username": "",
+  "password": "abc_123"
+}
+
+### A2：密码只有 2 位 → 期望被拦（400）
+POST http://localhost:8080/user/add
+Content-Type: application/json
+
+{
+  "username": "short-pwd",
+  "password": "12"
+}
+
+### A3：密码含非法字符 "-" → 期望被拦（400）
+POST http://localhost:8080/user/add
+Content-Type: application/json
+
+{
+  "username": "bad-char",
+  "password": "abc-123"
+}
+
+### A4：合法数据（字母数字下划线、6 位）→ 期望通过，code 200
+POST http://localhost:8080/user/add
+Content-Type: application/json
+
+{
+  "username": "valid-test",
+  "password": "abc_123"
+}
+
+### A5：update 只传 id + password（不传 username）→ 期望被拦（400）
+### 原因：username 上有 @NotBlank，前端必须把完整对象传回来（全量更新契约）
+### 这是"add 和 update 对同一字段要求不同"的第一个显形，标准解法叫"分组校验"，Task4 先不做
+PUT http://localhost:8080/user/update
+Content-Type: application/json
+
+{
+  "id": 9,
+  "password": "newpass456"
+}
+
+### A6：username 和 password 都为空 → 期望被拦（400）
+POST http://localhost:8080/user/add
+Content-Type: application/json
+
+{
+"username": null,
+"password": null
+}
+
+### ============================================
+### 附赠：一条"会被拦，但拦得对"的请求
+### 库里有两行 username 都是 zhangsan（id=1 和 id=4）
+### 所以下面这条会返回 code 409 + username already exists
+### 原因：排除 id=1 自己之后，id=4 那一行是"真的别人"
+### 这不是 bug，是数据本身重复了
+### ============================================
+PUT http://localhost:8080/user/update
+Content-Type: application/json
+
+{
+  "id": 1,
+  "username": "zhangsan",
+  "password": "newpass123"
+}
+
+###============================================
+###Task14
+###============================================
+
+### 登录成功，code 200，返回用户（无 password）
+POST http://localhost:8080/user/login
+Content-Type: application/json
+
+{
+  "username": "zhangsan",
+  "password": "123456"
+
+}
+
+###登录密码错，401「用户名或密码错误」
+
+POST http://localhost:8080/user/login
+Content-Type:application/json
+
+{
+  "username": "zhangsan",
+  "password": "123123"
+}
+
+###用户列表，200，9 条
+
+GET http://localhost:8080/user/list
+Content-Type: application/json
+
+{}
+
+###新增用户，200
+
+POST http://localhost:8080/user/add
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "654321"
+}
+
+###新增重复，409 ← 这条验证 Task14 ①
+
+POST http://localhost:8080/user/add
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "654321"
+}
+
+###更新用户,200
+
+PUT http://localhost:8080/user/update
+Content-Type: application/json
+
+{
+  "id": 9,
+  "username": "test003",
+  "password": "newpass123"
+}
+
+###删除用户,200
+DELETE http://localhost:8080/user/delete/25
+Content-Type: application/json
+
+{
+  "id": 25
+}
+

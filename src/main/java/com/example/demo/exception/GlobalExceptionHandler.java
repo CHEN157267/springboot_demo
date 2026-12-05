@@ -3,6 +3,7 @@ import com.example.demo.common.Result;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.retry.NonTransientAiException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -28,6 +29,13 @@ public class GlobalExceptionHandler {
     public Result<Void> handleBusinessException(BusinessException e){
         log.warn("业务异常，{}",e.getMessage());
         return Result.error(e.getCode(),e.getMessage());
+    }
+
+    //数据库唯一索引冲突
+    @ExceptionHandler(DuplicateKeyException.class)
+    public Result<Void> handleDuplicateKeyException(DuplicateKeyException e){
+        log.warn("数据库唯一索引冲突，{}",e.getMostSpecificCause().getMessage());
+        return Result.error(409, "Username already exists");
     }
 
     //Spring AI抛  重试也没用的错：key 无效、余额不足、参数不合法、模型不存在

@@ -5,15 +5,21 @@ import com.example.demo.agent.UserTools;
 import com.example.demo.exception.BusinessException;
 import com.example.demo.service.AiService;
 import org.springframework.ai.chat.client.ChatClient;
+import com.example.demo.advisor.ToolCallCountAdvisor;
 import org.springframework.stereotype.Service;
 
 @Service
 public class AiServiceImpl implements AiService{
     private final ChatClient chatClient;
     private final UserTools userTools;
-    public AiServiceImpl(ChatClient.Builder builder, UserTools userTools) {   // ← 注入 Builder
+    private final ToolCallCountAdvisor toolCallCountAdvisor;
+
+    public AiServiceImpl(ChatClient.Builder builder, UserTools userTools, ToolCallCountAdvisor toolCallCountAdvisor) {   // ← 注入 Builder
         this.userTools = userTools;
-        this.chatClient = builder.defaultTools(userTools).build();               // ← 造出 ChatClient
+        this.toolCallCountAdvisor = toolCallCountAdvisor;
+        this.chatClient = builder.defaultTools(userTools)
+                .defaultAdvisors(toolCallCountAdvisor)
+                .build();               // ← 造出 ChatClient
     }
 
     @Override

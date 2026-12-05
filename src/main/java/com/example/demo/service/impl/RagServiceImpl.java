@@ -26,8 +26,8 @@ public class RagServiceImpl implements RagService {
         List<RagHit> ragHits = new ArrayList<>();
         List<Document> result = vectorStore
                 .similaritySearch(SearchRequest.builder()
-                        .query(q).
-                        topK(topK)
+                        .query(q)
+                        .topK(topK)
                         .build());
         for (Document doc : result){
             //暂时处理chunk_index可能不存在的情况

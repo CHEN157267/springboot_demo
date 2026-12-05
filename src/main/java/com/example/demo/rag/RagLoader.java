@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
+
+import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,11 +25,22 @@ public class RagLoader implements CommandLineRunner {
     @Value("classpath*:docs/*.md")      // ③ 通配符注入：把 docs 下所有 md 一次拿进来
     private Resource[] docs;
     private int seq;
-
+    File file = new File("data/rag-store.json");
+    public boolean judge(){
+        if(file.exists()){
+            vectorStore.load(file);
+            return true;
+        } else {
+            return false;
+        }
+    };
     @Override
     public void run(String... args) throws Exception {
         List<Document> allChunks = new ArrayList<>();
         seq = 0;
+        if(judge()){
+            return;
+        }
         // 下面五步
         for (Resource r : docs) {
             //README.md 是给人看的说明，不是语料，跳过（否则会被当成第四篇文档入库）
@@ -49,6 +62,8 @@ public class RagLoader implements CommandLineRunner {
             System.out.println(r.getFilename() + " → " + (allChunks.size() - before) + " 块");
         }
         vectorStore.add(allChunks);
+        file.getParentFile().mkdirs();
+        vectorStore.save(file);
     }
 //处理文档
     private void addChunk(String[] subs, List<Document> allChunks, Resource r, String parentTitle) {
