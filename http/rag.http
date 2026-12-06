@@ -1,0 +1,14 @@
+###==== rag模块测试 ====
+
+###检索  返回若干块，每块有 source / score / preview
+GET http://localhost:8080/rag/search?q=全局异常处理
+#Content-Type: application/json
+#
+#{
+#    "q": "全局异常处理"
+#}
+
+###问答  一段带出处的回答
+GET http://localhost:8080/rag/ask?q=全局异常处理
+
+

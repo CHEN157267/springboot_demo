@@ -182,9 +182,6 @@ Content-Type:application/json
 ###用户列表，200，9 条
 
 GET http://localhost:8080/user/list
-Content-Type: application/json
-
-{}
 
 ###新增用户，200
 
@@ -219,9 +216,4 @@ Content-Type: application/json
 
 ###删除用户,200
 DELETE http://localhost:8080/user/delete/25
-Content-Type: application/json
-
-{
-  "id": 25
-}
 

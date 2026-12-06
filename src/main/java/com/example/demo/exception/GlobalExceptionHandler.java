@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.http.ResponseEntity;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -19,6 +20,7 @@ public class GlobalExceptionHandler {
 
     //方法形参校验（@Valid @RequestBody抛	 body 里字段校验失败（username 空））
     @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<Void> handleMethodArgumentNotValidException(MethodArgumentNotValidException e){
         log.warn("参数错误，{}",e.getMessage());
         return Result.error(400,e.getBindingResult().getFieldErrors().get(0).getDefaultMessage());
@@ -26,13 +28,15 @@ public class GlobalExceptionHandler {
 
     //业务逻辑
     @ExceptionHandler(BusinessException.class)
-    public Result<Void> handleBusinessException(BusinessException e){
+    public ResponseEntity<Result<Void>> handleBusinessException(BusinessException e){
         log.warn("业务异常，{}",e.getMessage());
-        return Result.error(e.getCode(),e.getMessage());
+        return ResponseEntity.status(e.getCode())
+                        .body(Result.error(e.getCode(),e.getMessage()));
     }
 
     //数据库唯一索引冲突
     @ExceptionHandler(DuplicateKeyException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
     public Result<Void> handleDuplicateKeyException(DuplicateKeyException e){
         log.warn("数据库唯一索引冲突，{}",e.getMostSpecificCause().getMessage());
         return Result.error(409, "Username already exists");
@@ -40,6 +44,7 @@ public class GlobalExceptionHandler {
 
     //Spring AI抛  重试也没用的错：key 无效、余额不足、参数不合法、模型不存在
     @ExceptionHandler(NonTransientAiException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     public Result<Void> handleNoTransientAiException(NonTransientAiException e){
         log.error("AI 服务暂时不可用，请联系管理员",e);
         return Result.error(503, "AI 服务暂时不可用，请联系管理员");
@@ -47,6 +52,7 @@ public class GlobalExceptionHandler {
 
     //Spring的HTTP 客户端抛  连不上/等太久：DNS 失败、连接被拒、读超时（设置尝试三次）
     @ExceptionHandler(ResourceAccessException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     public Result<Void> handleResourceAccessException(ResourceAccessException e){
         log.warn("AI 服务响应超时，请稍后再试，{}",e.getMessage());
         return Result.error(503, "AI 服务响应超时，请稍后再试");
@@ -54,6 +60,7 @@ public class GlobalExceptionHandler {
 
     // 处理缺少必需请求参数的异常（@RequestParam抛  URL 上参数缺失（比如说RagController里，用户不写q导致/rag/search 不带 q））
     @ExceptionHandler(MissingServletRequestParameterException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<Void> handleMissingParam(MissingServletRequestParameterException e){
         log.warn("缺少必需参数: {}", e.getParameterName());      // 只记一行，不打堆栈
         return Result.error(400, "缺少必需参数：" + e.getParameterName());
@@ -75,6 +82,7 @@ public class GlobalExceptionHandler {
 
     //兜底异常
     @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public Result<Void> handleException(Exception e){
         log.error("系统繁忙，请稍后重试",e);
         return Result.error("系统繁忙，请稍后重试");

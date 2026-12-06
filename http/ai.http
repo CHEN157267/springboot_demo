@@ -9,24 +9,11 @@
 ###==== ====
 ###单工具	一共几个用户	Tool call count: 1
 GET http://localhost:8080/ai/chat?q="一共几个用户"
-Content-Type: application/json
 
-{
-  "q": "一共几个用户"
-}
 
 ###多工具	先调 test 再问用户数	Tool call count: 2
 GET http://localhost:8080/ai/chat?q="先调 test 再问用户数"
-Content-Type: application/json
 
-{
-  "q": "先调 test 再问用户数"
-}
 
 ###超限	逐个查 1~7	第 6、7 次被拦
 GET http://localhost:8080/ai/chat?q="逐个查 1~7"
-Content-Type: application/json
-
-{
-  "q": "逐个查 1~7"
-}
