@@ -22,9 +22,11 @@ public class RagLoader implements CommandLineRunner {
         this.vectorStore = vectorStore;
     }
 
-    @Value("classpath*:docs/*.md")      // ③ 通配符注入：把 docs 下所有 md 一次拿进来
+//    @Value("classpath*:docs/*.md")      // ③ 通配符注入：把 docs 下所有 md 一次拿进来
+    @Value("classpath*:docs-example/*.md")
     private Resource[] docs;
     private int seq;
+//    File file = new File("data/rag-store-test.json");
     File file = new File("data/rag-store.json");
     public boolean judge(){
         if(file.exists()){

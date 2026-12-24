@@ -9,7 +9,7 @@ import com.example.demo.advisor.ToolCallCountAdvisor;
 import org.springframework.stereotype.Service;
 
 @Service
-public class AiServiceImpl implements AiService{
+public class AiServiceImpl implements AiService {
     private final ChatClient chatClient;
     private final UserTools userTools;
     private final ToolCallCountAdvisor toolCallCountAdvisor;
@@ -29,6 +29,8 @@ public class AiServiceImpl implements AiService{
             throw new BusinessException("对话内容不能为空", 400);
         }
         q = q.trim();
-        return chatClient.prompt().user(q).call().content();
+        return chatClient.prompt()
+                .system("你负责协助用户查询用户数据（姓名、创建时间等）。与用户数据无关的问题，简单回答即可，不要写代码或长篇大论。")
+                .user(q).call().content();
     }
 }

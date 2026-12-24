@@ -17,3 +17,17 @@ GET http://localhost:8080/ai/chat?q="先调 test 再问用户数"
 
 ###超限	逐个查 1~7	第 6、7 次被拦
 GET http://localhost:8080/ai/chat?q="逐个查 1~7"
+
+
+###ai/chat?q=id 是 abc 的用户 → 看日志里是不是不再查库、模型怎么答
+GET http://localhost:8080/ai/chat?q="id 是 abc 的用户"
+
+
+###/ai/chat?q=帮我写一段排序算法 → 看加了 system 后是不是只简单回答、不写代码
+GET http://localhost:8080/ai/chat?q="帮我写一段排序算法"
+
+
+
+###/rag/ask?q=缓存穿透怎么防 → 看示例语料能不能答
+GET http://localhost:8080/rag/ask?q="缓存穿透怎么防"
+

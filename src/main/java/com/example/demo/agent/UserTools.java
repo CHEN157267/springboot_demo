@@ -27,7 +27,9 @@ public class UserTools {
         return users;
     }
     @Tool(description = "根据用户 ID 查询单个用户，返回 id、用户名和创建时间。当用户问‘id 为 X 的用户’‘第 X 号’时使用。查不到时返回空。")
-    public UserView getUserById(@ToolParam(description = "用户id")Long id) {
+    public UserView getUserById(@ToolParam(description = "用户id,必须是正整数")Long id) {
+        if (id == null || id <= 0)
+            return null;
         User user = userService.getUserById(id);
         if (user == null)
                 return null;
