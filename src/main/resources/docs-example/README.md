@@ -15,3 +15,14 @@
 3. 重启应用，`RagLoader` 会自动重新切块、调用 Embedding 并生成新的向量库存档。
 
 > 说明：`data/` 已加入 `.gitignore`，向量库存档不会提交到 git；首次启动需要联网调用 Embedding 接口。
+
+## 切回自己的笔记库（本地练 RAG 用）
+
+`RagLoader` 默认读 `classpath*:docs-example/*.md`，存档是 `data/rag-store.json`。代码里**已预留切回笔记库的两行注释**（`RagLoader.java`）：
+
+- 第 25 行 `@Value("classpath*:docs/*.md")`（读 `docs/` 里的正式笔记）
+- 第 29 行 `new File("data/rag-store-test.json")`（174 块的笔记库存档）
+
+**要用笔记库**：把 25、29 行取消注释，同时把当前生效的第 26 行（docs-example 通配符）、第 30 行（`data/rag-store.json`）注释掉，重启即可——直接加载已有存档，不用重建。**平时保持示例语料模式**（现在这样），避免删来删去浪费 embedding token。
+
+若没有存档、或改过语料：删掉对应存档文件重启，会自动重新切块、调 Embedding 重建（见上一节）。
